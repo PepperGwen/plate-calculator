@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<title>Plate Calculator</title>
+<meta name="theme-color" content="#FFFFFF" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Plate Calculator" />
+<link rel="apple-touch-icon" href="icon-192-cute.png" />
+<style>
+  :root{
+    --bg:#FFFFFF; --card:#FFFFFF; --field:#F4F3EE; --text:#2C2C2A; --muted:#6F6E68; --hint:#9A998F;
+    --border:rgba(0,0,0,0.10); --border2:rgba(0,0,0,0.18);
+    --hero-bg:#FBEAF0; --hero-text:#4B1528; --hero-sub:#993556;
+    --ok:#3B6D11; --shadow:0 1px 2px rgba(0,0,0,0.05);
+    --p25-bg:#F7D1DE; --p25-tx:#4B1528;
+    --p20-bg:#EEEDFE; --p20-tx:#26215C;
+    --p15-bg:#EAF3DE; --p15-tx:#173404;
+    --p125-bg:#FAEEDA; --p125-tx:#633806;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  button, input, select, textarea{font-family:inherit;}
+  html,body{margin:0; padding:0;}
+  html{background:var(--bg);}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--text);
+    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    max-width:480px; margin:0 auto; line-height:1.5; min-height:100vh; min-height:100dvh;
+  }
+  h1{font-size:17px; font-weight:600; margin:4px 0 16px; text-align:center; letter-spacing:0.2px;}
+  .handles{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px;}
+  .handle{
+    height:46px; border-radius:12px; border:1px solid var(--border);
+    background:var(--card); color:var(--muted); font-size:14px; font-weight:500;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    transition:background .12s ease, color .12s ease, transform .05s ease; box-shadow:var(--shadow);
+  }
+  .handle:not(.on):hover{background:var(--field); color:var(--text);}
+  .handle:active{transform:scale(0.97);}
+  .handle.on{background:var(--hero-bg); color:var(--hero-text); border-color:transparent;}
+  .hero{
+    background:var(--hero-bg); border-radius:20px; padding:20px 18px; text-align:center; margin-bottom:14px;
+  }
+  .hero .lbl{font-size:12px; color:var(--hero-sub); font-weight:500;}
+  .hero .num{font-size:44px; font-weight:600; color:var(--hero-text); line-height:1.1; margin:4px 0 2px;}
+  .hero .num small{font-size:18px; font-weight:500; color:var(--hero-sub); margin-left:3px;}
+  .hero .delta{font-size:12px; min-height:16px; color:var(--hero-sub);}
+  .hero .delta.ok{color:var(--ok);}
+  .stepper{display:flex; align-items:center; gap:10px; margin-bottom:16px;}
+  .rbtn{
+    width:54px; height:54px; border-radius:14px; border:1px solid var(--border2);
+    background:var(--card); color:var(--text); font-size:28px; line-height:1;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:var(--shadow);
+    flex-shrink:0; transition:background .12s ease, transform .05s ease;
+  }
+  .rbtn:hover{background:var(--field);}
+  .rbtn:active{transform:scale(0.94);}
+  .stepper input{
+    flex:1; min-width:0; height:50px; border-radius:14px; border:1px solid var(--border);
+    background:var(--card); text-align:center; font-size:20px; font-weight:600; color:var(--text);
+    font-family:inherit; box-shadow:var(--shadow);
+  }
+  .stepper input:focus{outline:none; border-color:var(--hero-sub);}
+  .result{background:var(--card); border-radius:18px; border:1px solid var(--border); padding:16px; margin-bottom:16px; box-shadow:var(--shadow);}
+  .result .head{font-size:12px; color:var(--muted); text-align:center; margin-bottom:12px;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; justify-content:center;}
+  .chip{min-width:50px; height:38px; padding:0 12px; border-radius:19px; font-size:14px; font-weight:600; display:inline-flex; align-items:center; justify-content:center;}
+  .chip.p25{background:var(--p25-bg); color:var(--p25-tx);}
+  .chip.p20{background:var(--p20-bg); color:var(--p20-tx);}
+  .chip.p15{background:var(--p15-bg); color:var(--p15-tx);}
+  .chip.p125{background:var(--p125-bg); color:var(--p125-tx);}
+  .nochip{font-size:13px; color:var(--hint);}
+  .note{font-size:12px; color:var(--hint); text-align:center; margin-top:12px;}
+  details{background:var(--card); border-radius:18px; border:1px solid var(--border); padding:4px 16px; box-shadow:var(--shadow);}
+  summary{font-size:14px; color:var(--muted); padding:12px 0; cursor:pointer; list-style:none;}
+  summary::-webkit-details-marker{display:none;}
+  summary::after{content:"\203A"; float:right; transform:rotate(90deg); color:var(--hint);}
+  details[open] summary::after{transform:rotate(-90deg);}
+  .setrow{display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-top:1px solid var(--border); font-size:14px; color:var(--muted);}
+  .setrow input{width:88px; height:38px; border-radius:12px; border:1px solid var(--border); background:var(--field); text-align:center; font-size:15px; font-weight:500; color:var(--text); font-family:inherit; padding:0 12px;}
+  .setrow input[type="text"]{text-align:left;}
+  .setrow input:focus{outline:none; border-color:var(--hero-sub);}
+  .setnote{font-size:12px; color:var(--hint); padding:12px 0 4px;}
+</style>
+</head>
+<body>
+  <h1 id="title">Plate Calculator</h1>
+  <div class="handles" id="handles"></div>
+  <div class="hero">
+    <div class="lbl" id="heroLbl">Barbell · buildable total</div>
+    <div class="num" id="readout">—<small>kg</small></div>
+    <div class="delta" id="delta"></div>
+  </div>
+  <div class="stepper">
+    <button class="rbtn" id="minus" aria-label="Lower to previous buildable weight">&minus;</button>
+    <input id="target" type="number" inputmode="decimal" step="0.25" value="16" />
+    <button class="rbtn" id="plus" aria-label="Raise to next buildable weight">+</button>
+  </div>
+  <div class="result" id="result"></div>
+  <details>
+    <summary>Settings</summary>
+    <div class="setrow"><span>Display name</span><input id="displayName" type="text" value="Gwendolyn" style="width:140px; text-align:left;" /></div>
+    <div class="setrow"><span>Bar weight (kg)</span><input id="barW" type="number" inputmode="decimal" step="0.5" value="0" /></div>
+    <div class="setrow"><span>Handle / KB weight, each (kg)</span><input id="handleW" type="number" inputmode="decimal" step="0.5" value="0" /></div>
+    <div class="setrow"><span>Step size (kg)</span><input id="stepW" type="number" inputmode="decimal" step="0.25" value="1" /></div>
+    <div class="setnote">Your plates: 4 each of 2.5, 2, 1.5, 1.25 kg. Step size is how far &minus;/+ jumps before snapping to a real weight.</div>
+  </details>
+
+<script>
+(function(){
+  var PLATES=[2.5,2,1.5,1.25], CNT=4;
+  var CLS={2.5:'p25',2:'p20',1.5:'p15',1.25:'p125'};
+  var HANDLES={
+    barbell:{label:'Barbell',points:2,implements:1,base:'bar'},
+    db1:{label:'1 Dumbbell',points:2,implements:1,base:'handle'},
+    db2:{label:'2 Dumbbells',points:4,implements:2,base:'handle'},
+    kb:{label:'Kettlebell',points:2,implements:1,base:'handle'}
+  };
+  var order=['barbell','db1','db2','kb'];
+
+  var S=load();
+  var sel=S.sel||'barbell';
+  var lastTyped=(typeof S.lastTyped==='number')?S.lastTyped:16;
+  var current=null, achievable=[], comboMap={};
+
+  function load(){ try{return JSON.parse(localStorage.getItem('plateCalc')||'{}');}catch(e){return {};} }
+  function save(){
+    localStorage.setItem('plateCalc', JSON.stringify({
+      sel:sel, lastTyped:lastTyped, name:document.getElementById('displayName').value,
+      barW:val('barW'), handleW:val('handleW'), stepW:val('stepW')
+    }));
+  }
+  function val(id){ return parseFloat(document.getElementById(id).value)||0; }
+  function round(n){ return Math.round(n*100)/100; }
+  function fmt(n){ return (Math.round(n*100)/100).toString(); }
+
+  function build(){
+    var h=HANDLES[sel]; comboMap={}; achievable=[];
+    var base = h.base==='bar' ? val('barW') : val('handleW');
+    var maxPer=Math.floor(CNT/h.points);
+    for(var a=0;a<=maxPer;a++)for(var b=0;b<=maxPer;b++)for(var c=0;c<=maxPer;c++)for(var d=0;d<=maxPer;d++){
+      var per=2.5*a+2*b+1.5*c+1.25*d;
+      var each=base+2*per;
+      var total=round(h.implements*each);
+      var pieces=a+b+c+d;
+      if(!(total in comboMap)||pieces<comboMap[total].pieces){
+        comboMap[total]={combo:[a,b,c,d],pieces:pieces,each:round(each)};
+      }
+    }
+    achievable=Object.keys(comboMap).map(Number).sort(function(x,y){return x-y;});
+  }
+
+  function closest(t){
+    var best=achievable[0],bd=Infinity;
+    achievable.forEach(function(v){var dd=Math.abs(v-t); if(dd<bd){bd=dd;best=v;}});
+    return best;
+  }
+
+  function step(dir){
+    var inc=val('stepW')||1;
+    var desired=current+dir*inc;
+    var cands=achievable.filter(function(v){return dir>0?v>current+1e-9:v<current-1e-9;});
+    if(!cands.length)return;
+    var best=cands[0],bd=Infinity;
+    cands.forEach(function(v){var dd=Math.abs(v-desired); if(dd<bd){bd=dd;best=v;}});
+    current=best; lastTyped=null;
+    document.getElementById('target').value=fmt(best);
+    render(); save();
+  }
+
+  function chips(combo){
+    var html='';
+    for(var i=0;i<PLATES.length;i++){
+      for(var k=0;k<combo[i];k++){
+        html+='<span class="chip '+CLS[PLATES[i]]+'">'+PLATES[i]+'</span>';
+      }
+    }
+    return html||'<span class="nochip">no plates — handle only</span>';
+  }
+
+  function render(){
+    var h=HANDLES[sel];
+    document.getElementById('heroLbl').textContent=h.label+' · buildable total';
+    document.getElementById('readout').innerHTML=fmt(current)+'<small>kg</small>';
+    var dl=document.getElementById('delta');
+    if(lastTyped===null){
+      dl.className='delta ok'; dl.textContent='✓ exact buildable weight';
+    }else{
+      var diff=round(current-lastTyped);
+      if(Math.abs(diff)<1e-9){ dl.className='delta ok'; dl.textContent='✓ matches your target'; }
+      else{ dl.className='delta'; dl.textContent='closest to '+fmt(lastTyped)+' kg ('+(diff>0?'+':'')+fmt(diff)+' kg)'; }
+    }
+    var info=comboMap[current], c=info.combo;
+    var head, note='';
+    if(sel==='db2'){ head='Each side — load all 4 sides the same'; note=fmt(current)+' kg total ÷ 2 = '+fmt(info.each)+' kg per dumbbell'; }
+    else if(sel==='kb'){ head='Each side of the kettlebell (×2)'; }
+    else{ head='Each side (×2)'; }
+    var res=document.getElementById('result');
+    res.innerHTML='<div class="head">'+head+'</div><div class="chips">'+chips(c)+'</div>'+(note?'<div class="note">'+note+'</div>':'');
+  }
+
+  function selectHandle(k){
+    sel=k;
+    order.forEach(function(o){ document.getElementById('h-'+o).classList.toggle('on', o===k); });
+    build();
+    var t=(lastTyped!==null)?lastTyped:current; if(t===null)t=16;
+    current=closest(t);
+    document.getElementById('target').value=fmt(current);
+    render(); save();
+  }
+
+  var hc=document.getElementById('handles');
+  order.forEach(function(k){
+    var b=document.createElement('button');
+    b.id='h-'+k; b.className='handle'; b.type='button'; b.textContent=HANDLES[k].label;
+    b.onclick=function(){ selectHandle(k); };
+    hc.appendChild(b);
+  });
+
+  document.getElementById('plus').onclick=function(){ step(1); };
+  document.getElementById('minus').onclick=function(){ step(-1); };
+  document.getElementById('target').addEventListener('change', function(){
+    var v=parseFloat(this.value); if(isNaN(v))return;
+    lastTyped=v; current=closest(v); this.value=fmt(current); render(); save();
+  });
+  ['barW','handleW','stepW'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(typeof S[id]==='number') el.value=S[id];
+    el.addEventListener('change', function(){
+      build(); var t=(lastTyped!==null)?lastTyped:current; current=closest(t);
+      document.getElementById('target').value=fmt(current); render(); save();
+    });
+  });
+
+  var nameEl=document.getElementById('displayName');
+  if(typeof S.name==='string') nameEl.value=S.name;
+  function applyTitle(){ var n=nameEl.value.trim(); document.getElementById('title').textContent = n ? n+"'s Plate Calculator" : "Plate Calculator"; }
+  nameEl.addEventListener('input', function(){ applyTitle(); save(); });
+  applyTitle();
+
+  selectHandle(sel);
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
+})();
+</script>
+</body>
+</html>
